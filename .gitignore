@@ -1,2 +1,8 @@
 node_modules
 .wrangler
+build/
+Payload/
+*.ipa
+*.xcodeproj
+App/Words/
+App/Assets.xcassets/AppIcon.appiconset/icon.png
