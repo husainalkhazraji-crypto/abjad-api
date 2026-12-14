@@ -9,6 +9,11 @@ echo "== القاموس (آلاف الكلمات)"
 curl -fsSL https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ar/ar_50k.txt -o /tmp/ar_50k.txt
 python3 tools/make_words.py /tmp/ar_50k.txt
 
+echo "== نص القرآن الكريم (مشروع تنزيل tanzil.net)"
+curl -fsSL "https://tanzil.net/pub/download/index.php?quranType=simple-clean&outType=txt-2&agree=true" -o /tmp/quran.txt
+head -c 300 /tmp/quran.txt; echo
+python3 tools/make_quran.py /tmp/quran.txt
+
 echo "== الأيقونة"
 python3 -m venv /tmp/art
 /tmp/art/bin/pip install -q pillow
@@ -26,6 +31,7 @@ xcodebuild -project Abjad.xcodeproj -scheme Abjad -configuration Release -sdk ip
   | grep -E "error:|warning: .*\.swift|BUILD (SUCCEEDED|FAILED)" | grep -v "appintents" | head -80 || true
 test -f build/Build/Products/Release-iphoneos/Abjad.app/Abjad || { echo "البناء فشل"; exit 1; }
 test -f build/Build/Products/Release-iphoneos/Abjad.app/freq.txt || { echo "القاموس ما انضاف للتطبيق"; exit 1; }
+test -f build/Build/Products/Release-iphoneos/Abjad.app/quran.txt || { echo "نص القرآن ما انضاف للتطبيق"; exit 1; }
 
 echo "== تجهيز ملف IPA"
 mkdir -p Payload

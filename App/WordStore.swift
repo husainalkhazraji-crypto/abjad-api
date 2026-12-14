@@ -7,6 +7,7 @@ final class WordStore: ObservableObject {
     @Published private(set) var ready = false
     @Published private(set) var count = 0
     @Published private(set) var userWords: [String] = []
+    private(set) var curated: [String] = []   // الكلمات المختارة (أسماء، أسماء الله، عبارات)
 
     private var bundled: [String] = []
     private var index5: [Int: [String]] = [:]
@@ -46,9 +47,12 @@ final class WordStore: ObservableObject {
     }
 
     private func load() async {
-        bundled = await Task.detached(priority: .userInitiated) {
-            WordStore.readList("base") + WordStore.readList("freq")
+        let lists = await Task.detached(priority: .userInitiated) {
+            (WordStore.readList("base"), WordStore.readList("freq"))
         }.value
+        var seen = Set<String>()
+        curated = lists.0.filter { seen.insert($0).inserted }
+        bundled = lists.0 + lists.1
         await rebuild()
     }
 

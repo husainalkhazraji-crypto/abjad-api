@@ -4,11 +4,14 @@ import UIKit
 @main
 struct AbjadApp: App {
     @StateObject private var store = WordStore()
+    @StateObject private var quran = QuranStore()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+                .environmentObject(quran)
+                .onAppear { quran.loadIfNeeded() }
                 .environment(\.layoutDirection, .rightToLeft)
                 .preferredColorScheme(.dark)
                 .tint(Theme.gold)
@@ -39,6 +42,10 @@ struct RootView: View {
                 .tabItem { Label("الحساب", systemImage: "function") }
             NumberView()
                 .tabItem { Label("بحث بالرقم", systemImage: "number") }
+            CombosView()
+                .tabItem { Label("جمل", systemImage: "text.word.spacing") }
+            QuranView()
+                .tabItem { Label("القرآن", systemImage: "book") }
             MyWordsView()
                 .tabItem { Label("كلماتي", systemImage: "text.badge.plus") }
         }
