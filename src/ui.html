@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الأبجد الكبير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16122a;--panel:#211b3d;--ink:#f3eee2;--mute:#b6aecb;--gold:#e7bd55;--line:#3a3160}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 48px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 6px}
+header p{margin:0 0 20px;color:var(--mute)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text]{flex:1 1 220px;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);min-height:52px}
+input[type=text]:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:600;font-size:18px;padding:0 26px;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#1b1530;cursor:pointer}
+.opt{margin-top:12px;color:var(--mute);font-size:15px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.opt label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.res{margin-top:26px;background:var(--panel);border-radius:18px;padding:22px 18px;border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top .word{font-size:26px;font-weight:600}
+.big{font-size:clamp(56px,16vw,104px);line-height:1;color:var(--gold);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;min-width:52px}
+.chip b{display:block;font-size:24px;line-height:1.2}
+.chip span{color:var(--gold);font-size:14px}
+h2{font-size:26px;margin:32px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 .n{color:var(--gold)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+th,td{padding:11px 14px;text-align:start;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.v{color:var(--gold);font-weight:600}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+details{margin-top:34px;background:var(--panel);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+pre{background:var(--bg);padding:12px;border-radius:10px;direction:ltr;text-align:left;font-size:14px}
+.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:12px}
+.k div{background:var(--bg);border-radius:8px;text-align:center;padding:4px}
+.k b{font-size:20px;display:block}.k span{color:var(--gold);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>حاسبة الأبجد الكبير</h1>
+<p>اكتب كلمة أو اسم، يطلعلك عددها بحساب الجُمّل الكبير وكل الكلمات اللي إلها نفس العدد.</p>
+</header>
+<form id="f">
+<input id="w" type="text" value="محمد" autocomplete="off" aria-label="الكلمة">
+<button type="submit">احسب</button>
+</form>
+<div class="opt">التاء المربوطة (ة) تنحسب:
+<label><input type="radio" name="ta" value="5" checked> ٥ (مثل الهاء)</label>
+<label><input type="radio" name="ta" value="400"> ٤٠٠ (مثل التاء)</label>
+</div>
+
+<section class="res" aria-live="polite">
+<div class="top"><div><div style="color:var(--mute);font-size:14px">الكلمة</div><div class="word" id="rw"></div></div>
+<div class="big" id="rv"></div></div>
+<div class="chips" id="chips"></div>
+</section>
+
+<h2 id="st">الكلمات المشابهة</h2>
+<table><thead><tr><th>#</th><th>الكلمة</th><th>العدد</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="note" id="nt"></p>
+
+<details><summary>جدول قيم الحروف</summary><div class="k" id="keys"></div></details>
+<details><summary>طريقة استعمال الـ API</summary>
+<p>اطلب الرابط هذا وغيّر الكلمة:</p>
+<pre>GET /api/abjad?word=محمد
+GET /api/abjad?word=فاطمة&amp;ta=400</pre>
+<p>والجواب يرجع JSON:</p>
+<pre>{ "word": "محمد", "value": 92,
+  "letters": [{"letter":"م","value":40}, ...],
+  "similarCount": 3,
+  "similar": [{"word":"...","value":92}, ...] }</pre>
+</details>
+</main>
+
+<script>
+{
+/*ENGINE*/
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar = n => Number(n).toLocaleString('ar-IQ');
+const KEYS = [['أ',1],['ب',2],['ج',3],['د',4],['ه',5],['و',6],['ز',7],['ح',8],['ط',9],['ي',10],['ك',20],['ل',30],['م',40],['ن',50],['س',60],['ع',70],['ف',80],['ص',90],['ق',100],['ر',200],['ش',300],['ت',400],['ث',500],['خ',600],['ذ',700],['ض',800],['ظ',900],['غ',1000]];
+$('keys').innerHTML = KEYS.map(([l,v]) => `<div><b>${l}</b><span>${ar(v)}</span></div>`).join('');
+
+async function run(){
+  const word = $('w').value.trim();
+  const ta = document.querySelector('input[name=ta]:checked').value;
+  if(!word) return;
+  let r;
+  try { r = await compute(word, Number(ta)); }
+  catch(e){ $('nt').textContent = 'صار خطأ بالاتصال، جرب مرة ثانية.'; return; }
+  $('rw').textContent = r.word || word;
+  $('rv').textContent = ar(r.value);
+  $('chips').innerHTML = r.letters.map(x => `<div class="chip"><b>${esc(x.letter)}</b><span>${ar(x.value)}</span></div>`).join('');
+  const rows = r.similar.length ? r.similar : r.nearest;
+  $('st').innerHTML = r.similar.length
+    ? `الكلمات المشابهة <span class="n">${ar(r.similarCount)} كلمة</span>`
+    : 'ماكو كلمة بنفس العدد — هاي أقرب الكلمات';
+  $('tb').innerHTML = rows.map((x,i) => `<tr><td>${ar(i+1)}</td><td>${esc(x.word)}</td><td class="v">${ar(x.value)}${x.diff ? ` <small style="color:var(--mute)">(${x.diff>0?'+':''}${ar(x.diff)})</small>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="3">ماكو نتائج</td></tr>';
+  $('nt').textContent = `البحث ضمن قاموس فيه ${ar(r.dictionarySize)} كلمة وعبارة.`;
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); run(); });
+document.querySelectorAll('input[name=ta]').forEach(x => x.addEventListener('change', run));
+run();
+}
+</script>
+</body>
+</html>
